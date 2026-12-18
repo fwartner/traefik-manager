@@ -1,5 +1,9 @@
 # Build stage
-FROM node:20-alpine AS builder
+# Runs on the native build platform: the Nuxt/Nitro output in .output is plain
+# JavaScript, so it only needs to be built once. Building under emulation for
+# every target fails on linux/arm/v7, where native build tools (lightningcss,
+# @tailwindcss/oxide) ship no musl binary.
+FROM --platform=$BUILDPLATFORM node:20-alpine AS builder
 
 WORKDIR /app
 
@@ -24,12 +28,9 @@ RUN addgroup -g 1001 -S traefik-manager && \
 
 WORKDIR /app
 
-# Copy built application
+# Copy built application (.output is self-contained: it bundles its own
+# runtime dependencies in server/node_modules, so no npm install is needed)
 COPY --from=builder --chown=traefik-manager:traefik-manager /app/.output ./
-COPY --from=builder --chown=traefik-manager:traefik-manager /app/package*.json ./
-
-# Install only production dependencies if needed
-RUN npm ci --only=production --ignore-scripts || true
 
 # Create traefik config directory
 RUN mkdir -p /etc/traefik/dynamic && \

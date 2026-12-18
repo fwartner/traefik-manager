@@ -51,15 +51,17 @@
 </template>
 
 <script setup lang="ts">
+import type { DeepReadonly } from 'vue'
 import type { Host } from '~/composables/useHosts'
 
+// useHosts() exposes hosts via readonly(), so items arrive deeply readonly
 interface Props {
-  hosts: readonly Host[]
+  hosts: readonly DeepReadonly<Host>[]
 }
 
 defineProps<Props>()
 defineEmits<{
-  delete: [host: Host]
+  delete: [host: DeepReadonly<Host>]
 }>()
 
 const { extractHostname } = useHosts()
