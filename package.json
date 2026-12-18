@@ -36,7 +36,8 @@
     "postinstall": "nuxt prepare",
     "start": "node .output/server/index.mjs",
     "lint": "echo 'No linter configured yet'",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "test:docker": "sh scripts/test-docker-build.sh"
   },
   "dependencies": {
     "@headlessui/vue": "^1.7.23",
